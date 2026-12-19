@@ -608,9 +608,14 @@ async def ask_disha_about_scheme(
     )
 
     messages = [{"role": "system", "content": system_prompt}]
-    for msg in (body.history or [])[-8:]:
-        if msg.role in ("user", "assistant"):
-            messages.append({"role": msg.role, "content": msg.content})
+    history_items = [
+        m for m in (body.history or [])[-16:]
+        if m.role in ("user", "assistant")
+    ]
+    if history_items and history_items[-1].role == "user" and history_items[-1].content.strip() == body.question.strip():
+        history_items = history_items[:-1]
+    for msg in history_items:
+        messages.append({"role": msg.role, "content": msg.content})
     messages.append({"role": "user", "content": body.question})
 
     try:
