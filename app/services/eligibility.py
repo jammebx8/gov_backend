@@ -101,9 +101,10 @@ Schemes to evaluate:
             for s in batch:
                 all_results.append({
                     "scheme_id": str(s["id"]),
-                    "eligible": False,
+                    "eligible": None,
                     "confidence": "low",
-                    "reason": f"Check failed: {str(e)[:100]}",
+                    "reason": "",
+                    "error": str(e)[:100],
                 })
 
     return all_results
@@ -137,6 +138,7 @@ async def refresh_user_eligibility(user_id: str, db) -> list[dict]:
             "eligibility_reason": r.get("reason", ""),
         }
         for r in results
+        if r.get("eligible") is not None
     ]
     if upsert_rows:
         db.table("user_eligibility").upsert(upsert_rows).execute()

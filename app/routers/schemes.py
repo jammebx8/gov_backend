@@ -510,8 +510,10 @@ async def get_scheme_by_slug(
         .execute()
     )
     if elig.data:
-        scheme["eligible"]           = elig.data[0]["eligible"]
-        scheme["eligibility_reason"] = elig.data[0]["eligibility_reason"]
+        reason = elig.data[0].get("eligibility_reason") or ""
+        if not reason.lower().startswith("check failed:"):
+            scheme["eligible"] = elig.data[0]["eligible"]
+            scheme["eligibility_reason"] = reason
 
     try:
         ai = await get_or_create_summary(scheme, db)
